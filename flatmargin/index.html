@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlatMargin — Know your real Shopify profit. Flat rate, no order tiers.</title>
+<meta name="description" content="Upload your Shopify CSV exports and see true net profit: COGS, gateway fees, refunds, shipping and fixed costs. Flat $9/month, unlimited orders, no ad attribution you don't use. Files never leave your browser.">
+<style>
+  :root{
+    --bg:#f4f2ec; --surface:#fdfcf9; --surface2:#efeadf; --ink:#1c2420; --muted:#5d6a63;
+    --line:rgba(28,36,32,.12); --accent:#146c4a; --accent-ink:#0d4d34; --accent-soft:#e2efe7;
+    --neg:#b3382e; --neg-soft:#f7e6e2; --gold:#a97c2f;
+    --radius:16px; --shadow:0 1px 2px rgba(28,36,32,.05),0 12px 32px -16px rgba(28,36,32,.18);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  header{padding:22px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;font-size:19px}
+  .brand-mark{width:32px;height:32px;border-radius:9px;background:var(--accent);color:#f2f7f3;
+    display:grid;place-items:center;font-family:Georgia,serif;font-size:18px}
+  nav{display:flex;gap:22px;font-size:14px}
+  nav a{color:var(--muted);text-decoration:none}
+  nav a:hover{color:var(--ink)}
+  .hero{padding:44px 0 8px;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:start}
+  @media(max-width:860px){.hero{grid-template-columns:1fr}}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(34px,5vw,54px);
+    line-height:1.08;letter-spacing:-.015em;margin:0 0 18px}
+  h1 em{font-style:italic;color:var(--accent-ink)}
+  .lede{font-size:18px;color:var(--muted);max-width:34em;margin:0 0 22px}
+  .points{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:10px}
+  .points li{padding-left:26px;position:relative;color:var(--ink)}
+  .points li::before{content:"";position:absolute;left:0;top:9px;width:14px;height:2px;background:var(--gold)}
+  .points b{font-weight:650}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .btn{display:inline-block;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    padding:12px 20px;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn:hover{border-color:rgba(28,36,32,.35)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#f2f7f3}
+  .btn-primary:hover{background:var(--accent-ink)}
+  .fineprint{font-size:13px;color:var(--muted);margin-top:12px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .card h2{font-size:16px;margin:0 0 4px;letter-spacing:-.01em}
+  .card .sub{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+  .upload{display:block;border:1.5px dashed rgba(28,36,32,.28);border-radius:12px;padding:14px 16px;margin-bottom:12px;cursor:pointer;background:#fff8}
+  .upload:hover{border-color:var(--accent)}
+  .upload input{display:none}
+  .upload .t{font-weight:650;font-size:14.5px}
+  .upload .d{font-size:13px;color:var(--muted)}
+  .upload .state{font-size:13px;color:var(--accent-ink);font-weight:600;margin-top:4px;display:none}
+  .upload .state.loaded{display:block}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  label.f{display:block;font-size:13px;color:var(--muted);font-weight:600}
+  label.f input{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;font-size:15px;color:var(--ink)}
+  label.f input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  section{padding:34px 0}
+  .hidden{display:none}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+  @media(max-width:960px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .kpi-label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  .kpi-value{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+  .pos{color:var(--accent-ink)} .neg{color:var(--neg)}
+  .panels{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+  @media(max-width:860px){.panels{grid-template-columns:1fr}}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .panel h3{margin:0 0 14px;font-size:15px;letter-spacing:-.01em}
+  .wf-row{display:grid;grid-template-columns:150px 1fr 96px 96px;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+  @media(max-width:560px){.wf-row{grid-template-columns:110px 1fr 84px}.wf-run{display:none}}
+  .wf-label{color:var(--muted)}
+  .wf-track{height:14px;background:var(--surface2);border-radius:4px;overflow:hidden}
+  .wf-bar{display:block;height:100%;border-radius:4px}
+  .wf-bar.pos{background:var(--accent)} .wf-bar.neg{background:#d08a7d}
+  .wf-val,.wf-run{text-align:right;font-variant-numeric:tabular-nums}
+  .wf-run{color:var(--muted)}
+  .wf-total{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-weight:700}
+  .wf-total .wf-label{color:var(--ink)}
+  #daily{display:flex;align-items:flex-end;gap:2px;height:130px;border-bottom:1px solid var(--line);padding-top:8px}
+  .day{flex:1;display:flex;align-items:flex-end;height:100%}
+  .day span{display:block;width:100%;background:linear-gradient(180deg,#2c8a63,var(--accent));border-radius:3px 3px 0 0;min-height:3px}
+  .daily-note{font-size:12.5px;color:var(--muted);margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+    padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:9px 10px;border-bottom:1px solid rgba(28,36,32,.06);font-variant-numeric:tabular-nums}
+  td.num,th.num{text-align:right}
+  tr.row-neg td{background:var(--neg-soft)}
+  .tag{font-size:11px;background:var(--neg-soft);color:var(--neg);border-radius:999px;padding:1px 8px;font-weight:700}
+  .table-wrap{overflow-x:auto}
+  #warnings{margin:0;padding-left:18px;color:var(--muted);font-size:14px;display:grid;gap:8px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:860px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .step .n{font-family:Georgia,serif;font-size:26px;color:var(--gold)}
+  .step h3{margin:8px 0 6px;font-size:15.5px}
+  .step p{margin:0;color:var(--muted);font-size:14.5px}
+  code{background:var(--surface2);padding:1px 6px;border-radius:6px;font-size:13px}
+  .pricing{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px}
+  @media(max-width:700px){.pricing{grid-template-columns:1fr}}
+  .price-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .price-card.featured{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+  .price{font-family:Georgia,serif;font-size:42px;line-height:1}
+  .price small{font-size:15px;color:var(--muted);font-family:inherit}
+  .price-card ul{list-style:none;padding:0;margin:16px 0 20px;display:grid;gap:8px;font-size:14.5px;color:var(--muted)}
+  .price-card li::before{content:"— ";color:var(--gold)}
+  h2.sec{font-family:Georgia,serif;font-size:30px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
+  .sec-sub{color:var(--muted);max-width:42em;margin:0 0 22px}
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+  .dash-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .dash-head h2{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="brand-mark">F</span> FlatMargin</div>
+    <nav>
+      <a href="#tool">Profit workbench</a>
+      <a href="#how">How to export</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Know your <em>real</em> Shopify profit. Flat rate. No order tiers.</h1>
+      <p class="lede">Shopify shows revenue. It does not show what you kept after product cost, gateway fees, refunds, shipping and fixed costs. FlatMargin reads the CSV files you already export and does that math — correctly, including partial refunds and missing costs.</p>
+      <ul class="points">
+        <li><b>One flat price, unlimited orders.</b> No jumping from $35 to $100 because December was busy.</li>
+        <li><b>No ad attribution bundle.</b> If you grow on organic and email, you don't pay for Meta/TikTok sync.</li>
+        <li><b>Your files never leave your browser.</b> Everything is calculated locally on this page.</li>
+      </ul>
+      <div class="cta-row">
+        <button class="btn btn-primary" id="btn-sample" type="button">See it with sample data</button>
+        <a class="btn" href="#tool">Upload my CSVs</a>
+      </div>
+      <p class="fineprint">Free preview with your own exports. No account, no store connection, no app install.</p>
+    </div>
+
+    <div class="card" id="tool">
+      <h2>Your profit workbench</h2>
+      <p class="sub">Drop in the exports. Orders are required; products unlock COGS; payouts make fees exact.</p>
+      <label class="upload">
+        <input type="file" id="file-orders" accept=".csv,text/csv">
+        <div class="t">1 · Orders CSV</div>
+        <div class="d">Shopify admin → Orders → Export</div>
+        <div class="state" id="label-orders"></div>
+      </label>
+      <label class="upload">
+        <input type="file" id="file-products" accept=".csv,text/csv">
+        <div class="t">2 · Products CSV <span style="color:var(--muted);font-weight:400">(for cost per item)</span></div>
+        <div class="d">Products → Export · fill in “Cost per item” first</div>
+        <div class="state" id="label-products"></div>
+      </label>
+      <label class="upload">
+        <input type="file" id="file-payouts" accept=".csv,text/csv">
+        <div class="t">3 · Payout transactions <span style="color:var(--muted);font-weight:400">(optional, exact fees)</span></div>
+        <div class="d">Settings → Payments → View payouts → Transactions → Export</div>
+        <div class="state" id="label-payouts"></div>
+      </label>
+      <div class="grid2">
+        <label class="f">Fixed costs this period ($)<input id="in-fixed" type="number" min="0" step="any" placeholder="e.g. 290"></label>
+        <label class="f">Ad spend this period ($)<input id="in-ads" type="number" min="0" step="any" placeholder="e.g. 180"></label>
+        <label class="f">Your shipping cost per order ($)<input id="in-shipcost" type="number" min="0" step="any" placeholder="e.g. 6.40"></label>
+        <label class="f">Fee estimate if no payout file (% + fixed)
+          <span style="display:flex;gap:8px">
+            <input id="in-feepercent" type="number" min="0" step="any" value="2.9" aria-label="Fee percent">
+            <input id="in-feefixed" type="number" min="0" step="any" value="0.30" aria-label="Fee fixed amount">
+          </span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <section id="dashboard" class="hidden">
+    <div class="dash-head">
+      <h2 class="sec">Your numbers</h2>
+      <button class="btn" id="btn-export" type="button">Download profit report (CSV)</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Net profit</div><div class="kpi-value" id="kpi-profit">—</div></div>
+      <div class="kpi"><div class="kpi-label">Net margin</div><div class="kpi-value" id="kpi-margin">—</div></div>
+      <div class="kpi"><div class="kpi-label">Revenue kept*</div><div class="kpi-value" id="kpi-revenue">—</div></div>
+      <div class="kpi"><div class="kpi-label">Orders</div><div class="kpi-value" id="kpi-orders">—</div></div>
+      <div class="kpi"><div class="kpi-label">Profit / order</div><div class="kpi-value" id="kpi-avg">—</div></div>
+      <div class="kpi"><div class="kpi-label">Losing orders</div><div class="kpi-value" id="kpi-losing">—</div></div>
+    </div>
+    <div class="panels">
+      <div class="panel">
+        <h3>Where the money went</h3>
+        <div id="waterfall"></div>
+        <p class="daily-note">* Revenue kept = merchandise + shipping charged − refunds. Tax collected is excluded. <span id="fee-note"></span></p>
+      </div>
+      <div class="panel">
+        <h3>Daily merchandise revenue</h3>
+        <div id="daily"></div>
+        <p class="daily-note" id="daily-range"></p>
+        <h3 style="margin-top:22px">Before you trust the last dollar</h3>
+        <ul id="warnings"></ul>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3>Profit by product</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Product</th><th class="num">SKU</th><th class="num">Units</th>
+            <th class="num">Revenue</th><th class="num">COGS</th><th class="num">Gross profit</th><th class="num">Margin</th>
+          </tr></thead>
+          <tbody id="products-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2 class="sec">Three exports you already have</h2>
+    <p class="sec-sub">No app to install, no store password to hand over, no API approval to wait for. Export, drop the files above, read your profit.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Orders</h3><p>Shopify admin → <code>Orders</code> → <code>Export</code>. Pick the period you want to understand — a month is a good start.</p></div>
+      <div class="step"><div class="n">2</div><h3>Products with costs</h3><p>Fill in <code>Cost per item</code> on each variant (Products → open product → variant), then <code>Products</code> → <code>Export</code>. Products without a cost are flagged, never silently treated as free.</p></div>
+      <div class="step"><div class="n">3</div><h3>Payout fees (optional)</h3><p><code>Settings</code> → <code>Payments</code> → payouts → transactions → export. Without it, fees are estimated at 2.9% + $0.30 and labelled as an estimate. PayPal fees live in PayPal — add them under fixed costs.</p></div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <h2 class="sec">Flat pricing, on purpose</h2>
+    <p class="sec-sub">Profit tools love order tiers because busy months make you pay more for the same math. This one doesn't. Same price at 50 orders or 5,000.</p>
+    <div class="pricing">
+      <div class="price-card">
+        <div class="price">$19 <small>one report</small></div>
+        <ul>
+          <li>Full product-level profit report for one period</li>
+          <li>Losing products and losing orders, named</li>
+          <li>CSV download for your accountant</li>
+        </ul>
+        <a class="btn" href="mailto:huoyuan453@gmail.com?subject=FlatMargin%20report">Get a report</a>
+      </div>
+      <div class="price-card featured">
+        <div class="price">$9 <small>/ month, flat</small></div>
+        <ul>
+          <li>Unlimited orders, unlimited re-uploads</li>
+          <li>Monthly profit workbench, every month</li>
+          <li>No ad-attribution bundle, cancel anytime</li>
+        </ul>
+        <a class="btn btn-primary" href="mailto:huoyuan453@gmail.com?subject=FlatMargin%20monthly">Start monthly</a>
+      </div>
+    </div>
+    <p class="fineprint">Early access: the workbench above is free while we validate with the first stores. Paid plans open once the numbers check out against real exports — tell us what looks wrong.</p>
+  </section>
+
+  <footer>
+    FlatMargin · Built for small Shopify stores that grow on organic, email and repeat customers.
+    Your CSV files are processed in your browser and never uploaded.
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
