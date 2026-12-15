@@ -169,6 +169,14 @@
       margin: revenueForMargin > 0 ? round2(netProfit / revenueForMargin * 100) : 0,
       avgOrderProfit: orderList.length ? round2(netProfit / orderList.length) : 0,
       losingOrders: losingOrders, missingCostUnits: missingCostUnits,
+      insights: {
+        breakEvenAdSpend: round2(netProfit + adSpend),
+        revenuePerAdDollar: adSpend > 0 ? round2(revenueForMargin / adSpend) : null,
+        breakEvenRoas: (netProfit + adSpend) > 0 && adSpend > 0 ? round2(revenueForMargin / (netProfit + adSpend)) : null,
+        refundRate: gross > 0 ? round2(refunded / gross * 100) : 0,
+        discountRate: gross > 0 ? round2(discount / gross * 100) : 0,
+        feeRate: revenueForMargin > 0 ? round2(fees / revenueForMargin * 100) : 0
+      },
       products: products, daily: daily, orders: orderList, warnings: warnings,
       waterfall: [
         { label: 'Merchandise sales', value: round2(netMerchandise) },
@@ -294,6 +302,16 @@
         '<td class="num ' + (p.profit < 0 ? 'neg' : 'pos') + '">' + money(p.profit) + '</td>' +
         '<td class="num">' + (p.hasCost ? p.margin.toFixed(1) + '%' : '—') + '</td></tr>';
     }).join('');
+
+    var ins = r.insights;
+    $('insights').innerHTML =
+      '<div class="insight"><span>Break-even ad spend</span><b>' + money(ins.breakEvenAdSpend) + '</b><small>Ads could rise to this before profit hits $0 (all else equal).</small></div>' +
+      (ins.revenuePerAdDollar != null
+        ? '<div class="insight"><span>Revenue per ad $1</span><b>$' + ins.revenuePerAdDollar.toFixed(2) + '</b><small>Break-even is $' + (ins.breakEvenRoas != null ? ins.breakEvenRoas.toFixed(2) : '—') + ' per ad $1.</small></div>'
+        : '<div class="insight"><span>Revenue per ad $1</span><b>—</b><small>Add ad spend above to see break-even ROAS.</small></div>') +
+      '<div class="insight"><span>Refund rate</span><b>' + ins.refundRate.toFixed(1) + '%</b><small>Refunds as a share of merchandise sales.</small></div>' +
+      '<div class="insight"><span>Discount rate</span><b>' + ins.discountRate.toFixed(1) + '%</b><small>Discounts as a share of merchandise sales.</small></div>' +
+      '<div class="insight"><span>Fee rate</span><b>' + ins.feeRate.toFixed(1) + '%</b><small>' + (r.feesAreActual ? 'Actual gateway fees' : 'Estimated gateway fees') + ' as a share of revenue kept.</small></div>';
 
     $('warnings').innerHTML = r.warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('');
     $('fee-note').textContent = r.feesAreActual ? 'Fees from your payout file (exact).' : 'Fees estimated — upload payout transactions for exact numbers.';

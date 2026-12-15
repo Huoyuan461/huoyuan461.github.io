@@ -111,6 +111,12 @@
   h2.sec{font-family:Georgia,serif;font-size:30px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
   .sec-sub{color:var(--muted);max-width:42em;margin:0 0 22px}
   footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+  .insights{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+  @media(max-width:960px){.insights{grid-template-columns:repeat(2,1fr)}}
+  .insight{background:var(--accent-soft);border:1px solid rgba(20,108,74,.18);border-radius:14px;padding:14px 16px}
+  .insight span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent-ink);font-weight:700}
+  .insight b{display:block;font-size:22px;letter-spacing:-.02em;margin:3px 0 2px;font-variant-numeric:tabular-nums}
+  .insight small{color:var(--muted);font-size:12.5px;line-height:1.4;display:block}
   .dash-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
   .dash-head h2{margin:0}
 </style>
@@ -190,6 +196,7 @@
       <div class="kpi"><div class="kpi-label">Profit / order</div><div class="kpi-value" id="kpi-avg">—</div></div>
       <div class="kpi"><div class="kpi-label">Losing orders</div><div class="kpi-value" id="kpi-losing">—</div></div>
     </div>
+    <div class="insights" id="insights"></div>
     <div class="panels">
       <div class="panel">
         <h3>Where the money went</h3>
@@ -233,13 +240,14 @@
     <p class="sec-sub">Profit tools love order tiers because busy months make you pay more for the same math. This one doesn't. Same price at 50 orders or 5,000.</p>
     <div class="pricing">
       <div class="price-card">
-        <div class="price">$19 <small>one report</small></div>
+        <div class="price">$19 <small>one report, human-checked</small></div>
         <ul>
-          <li>Full product-level profit report for one period</li>
-          <li>Losing products and losing orders, named</li>
-          <li>CSV download for your accountant</li>
+          <li>Send your exports; we sanity-check COGS, fees and refunds by hand</li>
+          <li>Losing products and losing orders, named, with notes</li>
+          <li>Report CSV for your accountant, back within 2 business days</li>
         </ul>
-        <a class="btn" href="mailto:huoyuan453@gmail.com?subject=FlatMargin%20report">Get a report</a>
+        <a class="btn" href="https://www.paypal.me/huoyuan453/19USD" target="_blank" rel="noopener">Pay $19 with PayPal</a>
+        <p class="fineprint">After paying, email your exports to huoyuan453@gmail.com with your store name.</p>
       </div>
       <div class="price-card featured">
         <div class="price">$9 <small>/ month, flat</small></div>
