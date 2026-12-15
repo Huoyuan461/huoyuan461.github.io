@@ -272,7 +272,9 @@
         '<span class="wf-track"><span class="wf-bar ' + (s.value >= 0 ? 'pos' : 'neg') + '" style="width:' + w + '%"></span></span>' +
         '<span class="wf-val">' + money(s.value) + '</span>' +
         '<span class="wf-run">' + money(running) + '</span></div>';
-    }).join('') + '<div class="wf-row wf-total"><span class="wf-label">Net profit</span><span class="wf-track"></span><span class="wf-val">' + money(r.netProfit) + '</span><span class="wf-run"></span></div>';
+    }).join('') + '<div class="wf-row wf-total"><span class="wf-label">Net profit</span>' +
+      '<span class="wf-track"><span class="wf-bar ' + (r.netProfit >= 0 ? 'pos' : 'neg') + '" style="width:' + Math.max(2, Math.abs(r.netProfit) / maxAbs * 100) + '%"></span></span>' +
+      '<span class="wf-val">' + money(r.netProfit) + '</span><span class="wf-run"></span></div>';
 
     // Daily bars
     if (r.daily.length) {
