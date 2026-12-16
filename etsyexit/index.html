@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EtsyExit Audit — See what actually moves off Etsy, before you close the shop.</title>
+<meta name="description" content="Upload your Etsy listings CSV and get a migration audit: what imports clean to Shopify or WooCommerce, what breaks, and what Etsy never exports. Files never leave your browser.">
+<style>
+  :root{--bg:#f4f2ec;--surface:#fdfcf9;--surface2:#efeadf;--ink:#1c2420;--muted:#5d6a63;
+    --line:rgba(28,36,32,.12);--accent:#146c4a;--accent-ink:#0d4d34;--accent-soft:#e2efe7;
+    --neg:#b3382e;--neg-soft:#f7e6e2;--gold:#a97c2f;--radius:16px;
+    --shadow:0 1px 2px rgba(28,36,32,.05),0 12px 32px -16px rgba(28,36,32,.18)}
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+    font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  header{padding:22px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
+  .brand-mark{width:32px;height:32px;border-radius:9px;background:var(--accent);color:#f2f7f3;
+    display:grid;place-items:center;font-family:Georgia,serif;font-size:18px}
+  nav{display:flex;gap:22px;font-size:14px} nav a{color:var(--muted);text-decoration:none}
+  .hero{padding:44px 0 8px;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:start}
+  @media(max-width:860px){.hero{grid-template-columns:1fr}}
+  h1{font-family:Georgia,serif;font-weight:600;font-size:clamp(34px,5vw,54px);line-height:1.08;margin:0 0 18px}
+  h1 em{font-style:italic;color:var(--accent-ink)}
+  .lede{font-size:18px;color:var(--muted);max-width:34em;margin:0 0 22px}
+  .points{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:10px}
+  .points li{padding-left:26px;position:relative}
+  .points li::before{content:"";position:absolute;left:0;top:9px;width:14px;height:2px;background:var(--gold)}
+  .btn{display:inline-block;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    padding:12px 20px;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#f2f7f3}
+  .fineprint{font-size:13px;color:var(--muted);margin-top:12px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .card h2{font-size:16px;margin:0 0 4px}
+  .card .sub{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+  .upload{display:block;border:1.5px dashed rgba(28,36,32,.28);border-radius:12px;padding:16px;cursor:pointer;background:#fff8;text-align:center}
+  .upload:hover{border-color:var(--accent)} .upload input{display:none}
+  .upload .t{font-weight:650} .upload .d{font-size:13px;color:var(--muted)}
+  #err{color:var(--neg);font-size:14px;margin-top:10px}
+  section{padding:34px 0}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+  @media(max-width:960px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .kpi span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  .kpi b{font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:14px;overflow-x:auto}
+  .panel h3{margin:0 0 12px;font-size:15px}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+  th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:8px;border-bottom:1px solid var(--line)}
+  td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  td small{color:var(--muted)}
+  .badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .badge.ready{background:var(--accent-soft);color:var(--accent-ink)}
+  .badge.fix{background:#f3e8cf;color:#7a5a17}
+  .badge.blocked{background:var(--neg-soft);color:var(--neg)}
+  .issues{margin:0;padding-left:16px} .issues li{margin:2px 0}
+  .issues li.block{color:var(--neg);font-weight:600}
+  .ok{color:var(--accent-ink);font-weight:600}
+  .dl-row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+  .notes{margin:0;padding-left:18px;color:var(--ink)} .notes li{margin:6px 0}
+  .pricing{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.pricing{grid-template-columns:1fr}}
+  .price{font-family:Georgia,serif;font-size:40px;margin:6px 0}
+  .price small{font-size:15px;color:var(--muted);font-family:inherit}
+  .pricing ul{padding-left:18px;margin:10px 0 18px}
+  footer{padding:30px 0 50px;color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="brand-mark">E</span>EtsyExit Audit</div>
+    <nav><a href="#audit">Audit</a><a href="#pricing">Pricing</a><a href="mailto:huoyuan453@gmail.com">Contact</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Leaving Etsy? See what <em>actually moves</em> — before you close the shop.</h1>
+      <p class="lede">Etsy's export looks complete until you import it: variant prices collapse to one price, sold-out listings vanish, personalisation and reviews never leave. Upload your listings CSV and get the honest list.</p>
+      <ul class="points">
+        <li><b>Per-listing verdict</b> — ready, needs fixes, or blocked, with the exact reason</li>
+        <li><b>Import files included</b> — Shopify and WooCommerce CSVs, products set to draft so nothing goes live unchecked</li>
+        <li><b>What Etsy never exports</b> — the gaps checklist most migration tools don't tell you about</li>
+        <li><b>Private by design</b> — the file is processed in your browser and never uploaded</li>
+      </ul>
+      <button class="btn" id="sample">See it on a sample shop</button>
+      <p class="fineprint">Free while we validate against real shops. Export path: Shop Manager → Settings → Options → Download Data → Currently for Sale Listings.</p>
+    </div>
+    <div class="card">
+      <h2>Audit my listings</h2>
+      <p class="sub">One file: EtsyListingsDownload.csv from your shop settings.</p>
+      <label class="upload">
+        <input type="file" id="file" accept=".csv,text/csv">
+        <div class="t">Choose your Etsy listings CSV</div>
+        <div class="d">Processed locally in this tab. Nothing is uploaded.</div>
+      </label>
+      <div id="err"></div>
+      <p class="fineprint">Only currently-for-sale listings are in Etsy's export — drafts, sold-out and expired listings are missing, and the audit will remind you.</p>
+    </div>
+  </div>
+
+  <section id="audit">
+    <div id="dash" style="display:none">
+      <div class="kpis" id="kpis"></div>
+      <div class="dl-row">
+        <button class="btn btn-primary" id="dl-shopify">Download Shopify import CSV</button>
+        <button class="btn" id="dl-woo">Download WooCommerce CSV</button>
+        <button class="btn" id="dl-check">Download fix checklist</button>
+      </div>
+      <div class="panel">
+        <h3>Listing by listing</h3>
+        <table><thead><tr><th>Listing</th><th>Status</th><th>What to fix</th></tr></thead>
+        <tbody id="rows"></tbody></table>
+      </div>
+      <div class="panel">
+        <h3>What does not move (whole shop)</h3>
+        <ul class="notes" id="notes"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="pricing">
+      <div class="card">
+        <h2>Migration pack, human-checked</h2>
+        <div class="price">$19 <small>one shop</small></div>
+        <ul>
+          <li>Send your export; we check variant prices, SKUs and images by hand</li>
+          <li>Clean Shopify or WooCommerce import file, back within 2 business days</li>
+          <li>Written gap list: what to rebuild (personalisation, shipping, reviews)</li>
+        </ul>
+        <a class="btn btn-primary" href="https://www.paypal.me/huoyuan453/19USD" target="_blank" rel="noopener">Pay $19 with PayPal</a>
+        <p class="fineprint">After paying, email your CSV to huoyuan453@gmail.com with your shop name.</p>
+      </div>
+      <div class="card">
+        <h2>Done for you</h2>
+        <div class="price">$49 <small>one shop</small></div>
+        <ul>
+          <li>We prepare and sanity-check the full import, variant by variant</li>
+          <li>Redirect and announcement plan so existing customers find you</li>
+          <li>One revision round after you preview the draft store</li>
+        </ul>
+        <a class="btn" href="mailto:huoyuan453@gmail.com?subject=EtsyExit%20done-for-you">Book by email</a>
+        <p class="fineprint">Early access: the audit above is free while we validate with real shops.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>EtsyExit Audit is an independent tool, not affiliated with Etsy, Shopify or WooCommerce. Imported products are set to draft — check variant prices before publishing, because Etsy does not export per-variant prices.</footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
