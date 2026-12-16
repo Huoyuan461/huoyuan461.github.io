@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReserveBoard — How much should a small landlord set aside each month?</title>
+<meta name="description" content="Track every roof, furnace and water heater across your rentals, see the honest monthly reserve number, and keep a repair log with your contractors. Runs locally in your browser — nothing is uploaded.">
+<style>
+  :root{--bg:#f3f0e8;--surface:#fdfcf8;--ink:#20241f;--muted:#62685c;
+    --line:rgba(32,36,31,.13);--accent:#175e4c;--accent-ink:#0e4636;--accent-soft:#e0ede5;
+    --neg:#b3382e;--neg-soft:#f7e6e2;--gold:#a97c2f;--radius:16px;
+    --shadow:0 1px 2px rgba(32,36,31,.05),0 12px 32px -16px rgba(32,36,31,.18)}
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+    font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  header{padding:22px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
+  .brand-mark{width:32px;height:32px;border-radius:9px;background:var(--accent);color:#f2f7f3;
+    display:grid;place-items:center;font-family:Georgia,serif;font-size:18px}
+  nav{display:flex;gap:22px;font-size:14px} nav a{color:var(--muted);text-decoration:none}
+  .hero{padding:44px 0 8px;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:start}
+  @media(max-width:860px){.hero{grid-template-columns:1fr}}
+  h1{font-family:Georgia,serif;font-weight:600;font-size:clamp(34px,5vw,54px);line-height:1.08;margin:0 0 18px}
+  h1 em{font-style:italic;color:var(--accent-ink)}
+  .lede{font-size:18px;color:var(--muted);max-width:34em;margin:0 0 22px}
+  .points{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:10px}
+  .points li{padding-left:26px;position:relative}
+  .points li::before{content:"";position:absolute;left:0;top:9px;width:14px;height:2px;background:var(--gold)}
+  .btn{display:inline-block;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    padding:12px 20px;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#f2f7f3}
+  .fineprint{font-size:13px;color:var(--muted);margin-top:12px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .card h2{font-size:16px;margin:0 0 4px}
+  .card .sub{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+  section{padding:30px 0}
+  h2.sec{font-family:Georgia,serif;font-size:28px;margin:0 0 6px}
+  .sec-sub{color:var(--muted);margin:0 0 18px;max-width:44em}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+  @media(max-width:960px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .kpi span{display:block;min-height:30px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  .kpi b{font-size:27px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:14px;overflow-x:auto}
+  .panel h3{margin:0 0 12px;font-size:15px}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+  th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:8px;border-bottom:1px solid var(--line)}
+  td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  td small,.row small{color:var(--muted);display:block}
+  .badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .badge.ready{background:var(--accent-soft);color:var(--accent-ink)}
+  .badge.fix{background:#f3e8cf;color:#7a5a17}
+  .badge.blocked{background:var(--neg-soft);color:var(--neg)}
+  .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+  label{font-size:12.5px;font-weight:650;color:var(--muted);display:grid;gap:5px}
+  input,select{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;color:var(--ink);width:100%}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:14px;
+    padding:11px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .mini{border:1px solid var(--line);background:none;border-radius:999px;padding:5px 12px;
+    font-size:12.5px;cursor:pointer;color:var(--muted);white-space:nowrap}
+  .empty{color:var(--muted);font-size:14px}
+  .bars{display:flex;align-items:flex-end;gap:8px;min-height:170px;padding-top:8px}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+  .bar{width:100%;max-width:56px;background:var(--accent);border-radius:6px 6px 0 0}
+  .bar-val{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bar-year{font-size:12px;color:var(--muted)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:860px){.two{grid-template-columns:1fr}}
+  .price{font-family:Georgia,serif;font-size:40px;margin:6px 0}
+  .price small{font-size:15px;color:var(--muted);font-family:inherit}
+  footer{padding:34px 0 48px;color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="brand-mark">R</span> ReserveBoard</div>
+    <nav><a href="#board">Your board</a><a href="#log">Repair log</a><a href="#pricing">Pricing</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>The roof is coming due. <em>Is the money?</em></h1>
+      <p class="lede">Property-management apps are great at rent collection and work orders.
+      Almost none of them answer the small landlord's real question: given the age of every
+      roof, furnace and water heater you own, how much should you set aside each month —
+      and which property eats it first?</p>
+      <ul class="points">
+        <li>Per-system sinking fund: replacement cost spread over the months actually left, not a rule-of-thumb percentage.</li>
+        <li>Overdue systems flagged, with a 12-month catch-up figure instead of a divide-by-zero.</li>
+        <li>Repair log that builds your contractor directory as you go — who fixed what, when, for how much.</li>
+        <li>Everything stays in your browser. No account, no upload, export anytime.</li>
+      </ul>
+      <button class="btn btn-primary" id="sampleBtn">See it on a sample portfolio</button>
+      <p class="fineprint">Early access: the board is free while we validate it with real landlords.</p>
+    </div>
+    <div class="card">
+      <h2>How the number is built</h2>
+      <p class="sub">No 1%-rule hand-waving. For each big system:</p>
+      <ul class="points">
+        <li><b>Age vs. expected life</b> — a 19-year-old roof on a 25-year life has 6 years left, whatever the rent is.</li>
+        <li><b>Monthly reserve = replacement cost ÷ months left.</b> Older systems correctly demand more per month.</li>
+        <li><b>Portfolio view</b> — total monthly set-aside, % of rent, what's due in the next 24 months, and the gap vs. what you've actually saved.</li>
+      </ul>
+      <p class="sub">Lifespans and costs are editable defaults, not gospel — put in your contractor's real quote.</p>
+    </div>
+  </div>
+
+  <section id="board">
+    <h2 class="sec">Your board</h2>
+    <p class="sec-sub">Add your properties and their big systems. The reserve number updates as you type your way down the list.</p>
+    <div class="kpis">
+      <div class="kpi"><span>Set aside / month</span><b id="kMonthly">$0</b></div>
+      <div class="kpi"><span>% of rent</span><b id="kPct">—</b></div>
+      <div class="kpi"><span>Due in next 24 mo</span><b id="kNext24">$0</b></div>
+      <div class="kpi"><span>Overdue systems</span><b id="kOverdue">0</b></div>
+      <div class="kpi"><span>Reserve saved</span><b id="kBalance">$0</b></div>
+      <div class="kpi"><span>24-mo gap</span><b id="kGap">$0</b></div>
+    </div>
+
+    <div class="two">
+      <div class="panel">
+        <h3>Properties</h3>
+        <div id="propList"></div>
+        <div class="form" style="margin-top:14px">
+          <label>Name<input id="propName" placeholder="Maple St duplex"></label>
+          <label>Rent / month ($)<input id="propRent" type="number" min="0" placeholder="2400"></label>
+          <button class="btn btn-primary" id="addProp">Add property</button>
+        </div>
+        <div class="form" style="margin-top:14px">
+          <label>Reserve already saved ($)<input id="balanceInput" type="number" min="0" placeholder="4200"></label>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Add a big system</h3>
+        <div class="form">
+          <label>Property<select id="sysProperty"></select></label>
+          <label>System<select id="sysType"></select></label>
+          <label>Installed (year)<input id="sysInstalled" type="number"></label>
+          <label>Expected life (yrs)<input id="sysLife" type="number" min="1"></label>
+          <label>Replacement cost ($)<input id="sysCost" type="number" min="0"></label>
+          <button class="btn btn-primary" id="addSys">Add system</button>
+        </div>
+        <p class="fineprint">Don't know the install year? Use the year on the unit's data plate, or your best guess — an honest guess beats the 1% rule.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Systems, soonest due first</h3>
+      <table><thead><tr><th>System</th><th>Installed</th><th>Replacement</th><th>Status</th><th>Reserve</th><th></th></tr></thead>
+      <tbody id="sysBody"></tbody></table>
+    </div>
+
+    <div class="panel">
+      <h3>Big-ticket years ahead (next 10)</h3>
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <p>
+      <button class="btn" id="exportCsv">Download reserve plan (CSV)</button>
+      <button class="btn" id="exportJson">Download backup (JSON)</button>
+      <label class="btn" style="display:inline-block">Restore backup
+        <input id="importJson" type="file" accept="application/json" style="display:none"></label>
+    </p>
+  </section>
+
+  <section id="log">
+    <h2 class="sec">Repair log &amp; contractors</h2>
+    <p class="sec-sub">The 2 a.m. leak test: can you find the plumber who fixed the last one, and what he charged?
+    Log repairs here and the directory builds itself.</p>
+    <div class="panel">
+      <div class="form">
+        <label>Date<input id="logDate" type="date"></label>
+        <label>Property<select id="logProperty"></select></label>
+        <label>What happened<input id="logIssue" placeholder="Kitchen sink leak"></label>
+        <label>Contractor<input id="logContractor" placeholder="Rivera Plumbing"></label>
+        <label>Cost ($)<input id="logCost" type="number" min="0"></label>
+        <button class="btn btn-primary" id="addLog">Log repair</button>
+      </div>
+    </div>
+    <div class="two">
+      <div class="panel"><h3>Repairs</h3>
+        <table style="min-width:0"><thead><tr><th>Date</th><th>Property</th><th>Contractor</th><th>Cost</th><th></th></tr></thead>
+        <tbody id="logBody"></tbody></table>
+      </div>
+      <div class="panel"><h3>Your contractors</h3><div id="contractors"></div></div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <h2 class="sec">Pricing</h2>
+    <p class="sec-sub">Free during early access. When it charges, it will be one flat price for
+    small portfolios — not per-door pricing that punishes you for growing.</p>
+    <div class="two">
+      <div class="card">
+        <h2>Reserve plan, human-checked</h2>
+        <div class="price">$29 <small>one portfolio</small></div>
+        <p class="sub">Send your property list and system ages; get back a checked reserve plan —
+        monthly set-aside per property, the next-24-months hit list, and where your numbers
+        look optimistic. Two business days.</p>
+        <a class="btn btn-primary" href="https://www.paypal.me/huoyuan453/29USD">Pay $29 with PayPal</a>
+        <p class="fineprint">After paying, email your list to huoyuan453@gmail.com.</p>
+      </div>
+      <div class="card">
+        <h2>Board, early access</h2>
+        <div class="price">$0 <small>for now</small></div>
+        <p class="sub">The full board above — properties, systems, repair log, exports — free while
+        we learn what small landlords actually need. Planned: $9/month flat up to 10 doors.</p>
+        <a class="btn" href="mailto:huoyuan453@gmail.com?subject=ReserveBoard%20early%20access">Get early-access updates</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    ReserveBoard is a planning tool, not financial advice. Lifespans are typical ranges —
+    a well-maintained system outlives them, a neglected one doesn't. Your data never leaves
+    this browser unless you export it.
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
