@@ -5,6 +5,80 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EtsyExit Audit — See what actually moves off Etsy, before you close the shop.</title>
 <meta name="description" content="Upload your Etsy listings CSV and get a migration audit: what imports clean to Shopify or WooCommerce, what breaks, and what Etsy never exports. Files never leave your browser.">
+<link rel="canonical" href="https://huoyuan461.github.io/etsyexit/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EtsyExit Audit — See what actually moves off Etsy, before you close the shop.">
+<meta property="og:description" content="Upload your Etsy listings CSV and get a migration audit: what imports clean to Shopify or WooCommerce, what breaks, and what Etsy never exports. Files never leave your browser.">
+<meta property="og:url" content="https://huoyuan461.github.io/etsyexit/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "Shanmu Software",
+      "url": "https://huoyuan461.github.io/",
+      "email": "huoyuan453@gmail.com"
+    },
+    {
+      "@type": "WebApplication",
+      "name": "EtsyExit Audit",
+      "url": "https://huoyuan461.github.io/etsyexit/",
+      "description": "Upload your Etsy listings CSV and get a migration audit: what imports clean to Shopify or WooCommerce, what breaks, and what Etsy never exports. Files never leave your browser.",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "browserRequirements": "Requires JavaScript. Files are processed locally in the browser and never uploaded.",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Shanmu Software",
+        "url": "https://huoyuan461.github.io/"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Migration audit (early access)",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        {
+          "@type": "Offer",
+          "name": "Human-checked migration pack, one shop",
+          "price": "19",
+          "priceCurrency": "USD"
+        },
+        {
+          "@type": "Offer",
+          "name": "Done-for-you migration, one shop",
+          "price": "49",
+          "priceCurrency": "USD"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I migrate from Etsy to Shopify?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Download your listings CSV from Etsy, audit it before importing, then import into Shopify as draft products and fix what Etsy never exported. Three things break in a naive import: per-variant prices collapse to a single price (Etsy does not export them), and personalisation options, shipping profiles and reviews do not transfer at all. EtsyExit Audit reads your CSV locally in your browser — nothing is uploaded — and produces the honest gap list plus ready-to-import Shopify and WooCommerce CSVs with products set to draft. The audit is free during early access; a human-checked migration pack is $19 per shop, or $49 done-for-you including a redirect and announcement plan."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I back up my Etsy listings before leaving Etsy?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Export your listings CSV from your Etsy shop settings and keep it with your product photos — but know its limits: the export only contains currently-for-sale listings, so drafts, sold-out and expired listings are missing, and per-variant prices, personalisation and reviews are not in the file. Run the CSV through EtsyExit Audit (free, runs entirely in your browser, files never leave your computer) to see exactly what the backup does and does not contain before you close the shop, and to generate Shopify/WooCommerce import files from it. A human-checked pack with a written rebuild list costs $19."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <style>
   :root{--bg:#f4f2ec;--surface:#fdfcf9;--surface2:#efeadf;--ink:#1c2420;--muted:#5d6a63;
     --line:rgba(28,36,32,.12);--accent:#146c4a;--accent-ink:#0d4d34;--accent-soft:#e2efe7;
@@ -149,6 +223,19 @@
         <p class="fineprint">Early access: the audit above is free while we validate with real shops.</p>
       </div>
     </div>
+  </section>
+
+  <section id="faq" class="faq">
+<style>
+  .faq h2{font-family:Georgia,serif;font-size:28px;font-weight:600;letter-spacing:-.01em;margin:0 0 18px}
+  .faq h3{font-size:17px;margin:26px 0 6px;letter-spacing:-.01em}
+  .faq p{color:var(--muted);max-width:46em;margin:0;line-height:1.65}
+</style>
+    <h2>Frequently asked questions</h2>
+    <h3>How do I migrate from Etsy to Shopify?</h3>
+    <p>Download your listings CSV from Etsy, audit it before importing, then import into Shopify as draft products and fix what Etsy never exported. Three things break in a naive import: per-variant prices collapse to a single price (Etsy does not export them), and personalisation options, shipping profiles and reviews do not transfer at all. EtsyExit Audit reads your CSV locally in your browser — nothing is uploaded — and produces the honest gap list plus ready-to-import Shopify and WooCommerce CSVs with products set to draft. The audit is free during early access; a human-checked migration pack is $19 per shop, or $49 done-for-you including a redirect and announcement plan.</p>
+    <h3>How do I back up my Etsy listings before leaving Etsy?</h3>
+    <p>Export your listings CSV from your Etsy shop settings and keep it with your product photos — but know its limits: the export only contains currently-for-sale listings, so drafts, sold-out and expired listings are missing, and per-variant prices, personalisation and reviews are not in the file. Run the CSV through EtsyExit Audit (free, runs entirely in your browser, files never leave your computer) to see exactly what the backup does and does not contain before you close the shop, and to generate Shopify/WooCommerce import files from it. A human-checked pack with a written rebuild list costs $19.</p>
   </section>
 
   <footer>EtsyExit Audit is an independent tool, not affiliated with Etsy, Shopify or WooCommerce. Imported products are set to draft — check variant prices before publishing, because Etsy does not export per-variant prices.</footer>
