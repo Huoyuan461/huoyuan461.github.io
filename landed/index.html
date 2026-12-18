@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landed — What your payout rail really cost you, and what to invoice next time</title>
+<meta name="description" content="You invoice one number and a smaller one lands. Landed splits every cross-currency invoice into exchange-rate movement, visible fees and the hidden conversion spread, ranks PayPal, Wise, Deel and Payoneer on your own payments, and tells you what to charge so the amount you want actually lands. Runs in your browser; nothing is uploaded.">
+<link rel="canonical" href="https://huoyuan461.github.io/landed/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Landed — What your payout rail really cost you">
+<meta property="og:description" content="Split every cross-currency invoice into FX movement, visible fees and hidden spread. Rank your payout rails on your own payments, then price the next invoice so the right amount lands.">
+<meta property="og:url" content="https://huoyuan461.github.io/landed/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"Landed","url":"https://huoyuan461.github.io/landed/",
+"description":"Audit what cross-currency payout rails actually cost a freelancer: exchange-rate movement, visible fees and hidden conversion spread per invoice, plus a gross-up calculator for the next invoice.",
+"applicationCategory":"FinanceApplication","operatingSystem":"Web",
+"browserRequirements":"Requires JavaScript. Files are processed locally in the browser and never uploaded.",
+"publisher":{"@type":"Organization","name":"Shanmu Software","url":"https://huoyuan461.github.io/"},
+"offers":[
+{"@type":"Offer","name":"Payout audit workbench (early access)","price":"0","priceCurrency":"USD"},
+{"@type":"Offer","name":"Human-checked payout audit, one period","price":"19","priceCurrency":"USD"},
+{"@type":"Offer","name":"Monthly plan","price":"9","priceCurrency":"USD"}]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Why is the amount I received less than the amount I invoiced?",
+"acceptedAnswer":{"@type":"Answer","text":"Three different things shrink it, and tools that show one difference hide which. The exchange rate moved between the invoice date and the payment date, which can help you as easily as hurt you. The platform and the payout provider took visible fees. And the converter used a rate worse than mid-market, which never appears as a fee on any statement. Landed separates all three per invoice, using the rate on your invoice date, the mid-market rate on the payment date, the fees you were charged and the amount that actually landed."}},
+{"@type":"Question","name":"Is Wise cheaper than PayPal for receiving freelance payments?",
+"acceptedAnswer":{"@type":"Answer","text":"On advertised fees, usually yes, but the honest answer depends on your corridor, your invoice size and how long each one holds the money. PayPal's conversion spread is embedded in the exchange rate rather than shown as a fee, so comparing fee pages understates it. Landed ranks the rails on your own past invoices instead: visible fees plus conversion spread plus bank charges as a percentage, with average days to land beside it."}},
+{"@type":"Question","name":"How much should I invoice so a specific amount lands in my account?",
+"acceptedAnswer":{"@type":"Answer","text":"Divide the amount you want to land by the rate you expect on the payment date, then divide again by what your payout rail lets you keep. If a rail has taken 7.5% of your invoices so far, you need about 8.1% more than naive division suggests, not 7.5%. Landed does this from your observed costs rather than the provider's advertised fee."}}]}
+]}
+</script>
+<style>
+  :root{
+    --bg:#0d1117; --bg2:#111823; --surface:#151d29; --surface2:#1b2536;
+    --ink:#e8ecf3; --muted:#94a3b8; --faint:#64748b;
+    --line:rgba(148,163,184,.16); --line2:rgba(148,163,184,.28);
+    --amber:#e3a93c; --amber-soft:rgba(227,169,60,.12);
+    --teal:#3ec9a7; --teal-soft:rgba(62,201,167,.10);
+    --rose:#f0705f; --rose-soft:rgba(240,112,95,.09);
+    --radius:18px; --shadow:0 24px 60px -30px rgba(0,0,0,.8);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:radial-gradient(1100px 520px at 78% -120px,rgba(227,169,60,.14),transparent 60%),
+               radial-gradient(900px 500px at -10% 10%,rgba(62,201,167,.09),transparent 55%),var(--bg)}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+  header{padding:24px 0 4px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:.02em;font-size:18px}
+  .mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#14100a;
+    background:linear-gradient(145deg,#f2c266,var(--amber));font-family:Georgia,serif;font-size:19px;font-weight:700}
+  nav{display:flex;gap:22px;font-size:14px} nav a{color:var(--muted);text-decoration:none} nav a:hover{color:var(--ink)}
+  .hero{padding:52px 0 10px;max-width:820px}
+  .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:16px}
+  h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:600;
+    font-size:clamp(34px,5.4vw,58px);line-height:1.06;letter-spacing:-.018em;margin:0 0 20px}
+  h1 em{font-style:italic;color:var(--amber)}
+  .lede{font-size:18.5px;color:var(--muted);max-width:36em;margin:0 0 26px}
+  .lede b{color:var(--ink);font-weight:650}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .btn{display:inline-block;border:1px solid var(--line2);background:rgba(21,29,41,.7);color:var(--ink);
+    padding:12px 20px;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;font-family:inherit}
+  .btn:hover{border-color:var(--muted)}
+  .btn-primary{background:linear-gradient(145deg,#f2c266,var(--amber));border-color:transparent;color:#171208}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .fine{font-size:13px;color:var(--faint);margin-top:14px}
+  section{padding:34px 0}
+  h2.sec{font-family:Georgia,serif;font-size:30px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
+  .sec-sub{color:var(--muted);max-width:44em;margin:0 0 22px}
+  .card,.panel{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .panel h3{margin:0 0 6px;font-size:15.5px;letter-spacing:-.01em}
+  .panel .hint{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .toolbar .sp{flex:1}
+  label.f{font-size:13px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px}
+  input,select{background:#0b1018;border:1px solid var(--line);color:var(--ink);border-radius:9px;
+    padding:9px 11px;font-size:14.5px;font-family:inherit;font-variant-numeric:tabular-nums}
+  input:focus,select:focus{outline:2px solid var(--amber-soft);border-color:var(--amber)}
+  input[type=date]{color-scheme:dark}
+  #home{width:78px;text-transform:uppercase}
+  .upload{position:relative;overflow:hidden}
+  .upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);
+    padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:7px 8px;border-bottom:1px solid rgba(148,163,184,.07);font-variant-numeric:tabular-nums;vertical-align:top}
+  td.num,th.num{text-align:right}
+  .edit td{padding:4px 3px}
+  .edit input{width:100%;padding:7px 7px;font-size:13px}
+  .w-client{min-width:122px}.w-rail{min-width:90px}.w-ccy{min-width:56px}
+  .w-num{min-width:94px}.w-rate{min-width:84px}.w-date{min-width:124px}
+  .x{background:none;border:0;color:var(--faint);font-size:18px;cursor:pointer;padding:6px 8px}
+  .x:hover{color:var(--rose)}
+  .empty{color:var(--muted);padding:26px 8px;text-align:center}
+  .note-row td{font-size:12.5px;color:var(--amber);padding:2px 8px 10px;border-bottom:1px solid rgba(148,163,184,.07)}
+  .sub2{font-size:12.5px;color:var(--faint)}
+  .note{font-size:13px;color:var(--muted);margin:14px 0 0;line-height:1.6}
+  .hidden{display:none}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+  @media(max-width:960px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:15px;padding:16px}
+  .kpi-label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--faint);font-weight:700}
+  .kpi-value{font-size:25px;font-weight:700;letter-spacing:-.02em;margin-top:5px;font-variant-numeric:tabular-nums}
+  .kpi small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .pos{color:var(--teal)} .neg{color:var(--rose)}
+  .panels{display:grid;grid-template-columns:1.08fr .92fr;gap:14px}
+  .panels>*,.gu>*,.kpis>*,.steps>*,.pricing>*{min-width:0}
+  @media(max-width:900px){.panels{grid-template-columns:1fr}}
+  .wf-row{display:grid;grid-template-columns:1fr 128px;gap:6px 14px;align-items:center;padding:8px 0;font-size:14px}
+  .wf-label{color:var(--muted)}
+  .wf-track{grid-column:1/-1;height:9px;background:var(--surface2);border-radius:99px;overflow:hidden}
+  .wf-bar{display:block;height:100%;border-radius:99px;background:var(--faint)}
+  .wf-bar.base{background:linear-gradient(90deg,#8ea6c4,#c6d4e8)}
+  .wf-bar.pos{background:var(--teal)} .wf-bar.neg{background:var(--rose)}
+  .wf-val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .wf-total{border-top:1px solid var(--line);margin-top:8px;padding-top:14px;font-size:16px}
+  .wf-total .wf-label{color:var(--ink);font-weight:700}
+  .tag{font-size:10.5px;background:var(--rose-soft);color:var(--rose);border-radius:999px;padding:2px 8px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .tag.good{background:var(--teal-soft);color:var(--teal)}
+  tr.row-neg td{background:var(--rose-soft)}
+  .verdict{margin:16px 0 0;padding:14px 16px;background:var(--amber-soft);border:1px solid rgba(227,169,60,.25);
+    border-radius:12px;font-size:14.5px;line-height:1.6}
+  .verdict:empty{display:none}
+  #months{display:flex;gap:18px;align-items:flex-end;overflow-x:auto;padding:6px 2px 0}
+  .mo{text-align:center;min-width:64px}
+  .mo-bars{height:132px;display:flex;gap:5px;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}
+  .mo-b{width:20px;border-radius:5px 5px 0 0;min-height:3px}
+  .mo-b.booked{background:var(--surface2);border:1px solid var(--line2);border-bottom:0}
+  .mo-b.got{background:linear-gradient(180deg,#f2c266,var(--amber))}
+  .mo-k{font-size:12px;color:var(--muted);margin-top:8px}
+  .mo-p{font-size:12px;color:var(--rose);font-weight:700}
+  .legend{font-size:12.5px;color:var(--faint);margin-top:12px}
+  .gu{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.gu{grid-template-columns:1fr}}
+  .gu label.f{flex-direction:column;align-items:stretch;gap:6px;margin-bottom:12px}
+  .gu-out{font-size:19px;line-height:1.55;padding:18px;background:#0b1018;border:1px solid var(--line);border-radius:14px}
+  .gu-out b{color:var(--amber);font-size:26px;letter-spacing:-.02em}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:860px){.steps{grid-template-columns:1fr}}
+  .step{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .step .n{font-family:Georgia,serif;font-size:26px;color:var(--amber)}
+  .step h3{margin:8px 0 6px;font-size:15.5px}
+  .step p{margin:0;color:var(--muted);font-size:14.5px}
+  code{background:var(--surface2);padding:1px 6px;border-radius:6px;font-size:12.5px;color:var(--ink)}
+  .pricing{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:780px}
+  @media(max-width:700px){.pricing{grid-template-columns:1fr}}
+  .price-card{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line);
+    border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .price-card.featured{border-color:rgba(227,169,60,.55)}
+  .price{font-family:Georgia,serif;font-size:42px;line-height:1}
+  .price small{font-size:14.5px;color:var(--muted);font-family:-apple-system,sans-serif}
+  .price-card ul{list-style:none;padding:0;margin:16px 0 20px;display:grid;gap:8px;font-size:14.5px;color:var(--muted)}
+  .price-card li::before{content:"— ";color:var(--amber)}
+  .faq h3{font-size:17px;margin:26px 0 6px}
+  .faq p{color:var(--muted);max-width:46em;margin:0;line-height:1.7}
+  .honest{border-left:3px solid var(--amber);padding:4px 0 4px 18px;color:var(--muted);max-width:46em}
+  .honest li{margin-bottom:8px}
+  footer{border-top:1px solid var(--line);padding:26px 0 44px;color:var(--faint);font-size:13.5px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="mark">L</span> Landed</div>
+    <nav><a href="#tool">Audit my payments</a><a href="#how">Exports</a><a href="#pricing">Pricing</a></nav>
+  </header>
+
+  <div class="hero">
+    <div class="kicker">For freelancers paid across borders</div>
+    <h1>You invoiced one number. <em>A smaller one landed.</em></h1>
+    <p class="lede">Most tools show you the difference and call it a day. Landed splits it into the part the market did, the fees you can see, and <b>the conversion spread that never appears on any statement</b> — then ranks PayPal, Wise, Deel and Payoneer on your own payments, and tells you what to charge next time so the right amount arrives.</p>
+    <div class="cta">
+      <button class="btn btn-primary" id="btn-sample" type="button">See it with sample payments</button>
+      <a class="btn" href="#tool">Audit mine</a>
+    </div>
+    <p class="fine">No account, no invoicing system to switch to. Your files are read in this browser and never uploaded.</p>
+  </div>
+
+  <section id="tool">
+    <div class="card">
+      <h3 style="margin:0 0 6px;font-size:16px">Your invoices, and what became of them</h3>
+      <p class="hint" style="color:var(--muted);font-size:13.5px;margin:0 0 16px">Rates read as “1 foreign = N home”. The payment-day mid-market rate is the one that exposes the spread — without it, the spread hides inside exchange-rate movement and the tool says so.</p>
+      <div class="toolbar">
+        <label class="f">Home currency <input id="home" value="INR" maxlength="3" aria-label="Home currency"></label>
+        <label class="btn upload">Import CSV<input type="file" id="file" accept=".csv,text/csv"></label>
+        <button class="btn" id="btn-add" type="button">Add a row</button>
+        <span class="sp"></span>
+        <button class="btn" id="btn-template" type="button">CSV template</button>
+      </div>
+      <p class="note" id="import-note" style="margin:0 0 12px"></p>
+      <div class="table-wrap">
+        <table class="edit">
+          <thead><tr>
+            <th>Client</th><th>Paid via</th><th>Ccy</th><th>Invoiced</th><th>Invoice date</th>
+            <th>Rate then</th><th>Visible fees</th><th>Mid rate, paid day</th><th>Bank charge</th>
+            <th>Actually landed</th><th>Landed date</th><th></th>
+          </tr></thead>
+          <tbody id="rows-body"></tbody>
+        </table>
+      </div>
+      <p class="note">Visible fees are in the invoice currency — platform cut plus provider fee, whatever was taken before conversion. Bank charge and landed amount are in your home currency.</p>
+    </div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px">
+      <h2 class="sec" style="margin:0">Where it went</h2>
+      <button class="btn" id="btn-export" type="button">Download reconciliation (CSV)</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Invoiced</div><div class="kpi-value" id="kpi-booked">—</div><small id="kpi-n"></small></div>
+      <div class="kpi"><div class="kpi-label">Landed</div><div class="kpi-value" id="kpi-got">—</div><small>in your account</small></div>
+      <div class="kpi"><div class="kpi-label">Difference</div><div class="kpi-value" id="kpi-leak">—</div><small id="kpi-leakpct"></small></div>
+      <div class="kpi"><div class="kpi-label">Rate movement</div><div class="kpi-value" id="kpi-fx">—</div><small>nobody's fault</small></div>
+      <div class="kpi"><div class="kpi-label">Rails took</div><div class="kpi-value neg" id="kpi-rail">—</div><small>fees + spread + bank</small></div>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <h3>The split</h3>
+        <p class="hint">These five lines close to the landed amount exactly. If a number here surprises you, an input is wrong — usually the fees.</p>
+        <div id="waterfall"></div>
+      </div>
+      <div class="panel">
+        <h3>What each rail really costs you</h3>
+        <p class="hint">Fees, spread and bank charges as a share of what the invoices were worth on payment day. Rate movement is excluded, so a lucky month can't flatter a pricey rail.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Rail</th><th class="num">Inv.</th><th class="num">Landed</th><th class="num">Fees</th><th class="num">Spread</th><th class="num">Cost</th><th class="num">Days</th></tr></thead>
+          <tbody id="rails-body"></tbody>
+        </table></div>
+        <p class="verdict" id="rail-verdict"></p>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <h3>Price the next invoice</h3>
+      <p class="hint">Providers advertise a fee. You now know the whole cost, which is a different number — and the correction is bigger than the cost, because the rail takes its cut of the larger invoice too.</p>
+      <div class="gu">
+        <div>
+          <label class="f">I want this to land (home currency)<input id="gu-target" type="number" step="any" value="200000"></label>
+          <label class="f">Invoice currency<input id="gu-ccy" value="USD" maxlength="3"></label>
+          <label class="f">Rate I expect on payment day<input id="gu-rate" type="number" step="any" value="89.30"></label>
+          <label class="f">They'll pay via<select id="gu-rail"></select></label>
+        </div>
+        <div class="gu-out" id="gu-out"></div>
+      </div>
+    </div>
+
+    <div class="panels" style="margin-top:14px">
+      <div class="panel">
+        <h3>Invoiced vs landed, by month</h3>
+        <p class="hint">Grouped by the month the money arrived.</p>
+        <div id="months"></div>
+        <p class="legend">Hollow bar: invoiced value · Amber: landed · Red: the gap</p>
+      </div>
+      <div class="panel">
+        <h3>By client</h3>
+        <p class="hint">A client who insists on an expensive rail is a client paying you less than the contract says.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Client</th><th class="num">Inv.</th><th class="num">Invoiced</th><th class="num">Landed</th><th class="num">Gap</th><th class="num">Days</th></tr></thead>
+          <tbody id="clients-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <h3>Every invoice, worst first</h3>
+      <p class="hint">Effective rate is what you truly got per unit converted — the number to compare against the mid-market rate you entered.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Client</th><th class="num">Invoiced</th><th class="num">Worth then</th><th class="num">FX</th><th class="num">Fees</th><th class="num">Spread</th><th class="num">Landed</th><th class="num">Gap</th><th class="num">Eff. rate</th></tr></thead>
+        <tbody id="detail-body"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2 class="sec">Bring the exports you already have</h2>
+    <p class="sec-sub">The importer recognises Wise statements and PayPal activity reports by their columns. Neither file knows what you invoiced, so both land as draft rows waiting for the two numbers only you have.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Wise</h3><p>Statements and reports → create a statement → CSV, one file per balance. Conversion rows carry both legs plus <code>Total fees</code> and <code>Exchange Rate</code>, so those rows arrive nearly complete. Wise writes dates day-first; the importer knows.</p></div>
+      <div class="step"><div class="n">2</div><h3>PayPal</h3><p>Activity → Download → CSV. You get <code>Gross</code>, <code>Fee</code> and <code>Net</code> per payment, but the conversion spread is inside the rate rather than in any column. That's exactly the gap this tool measures once you add what landed.</p></div>
+      <div class="step"><div class="n">3</div><h3>Deel, Payoneer, bank wires</h3><p>Use the template, or type the rows. A year of invoices is usually twenty minutes of typing, and you only need enough payments per rail to compare them honestly — three or four each will do.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">What this can't tell you</h2>
+    <ul class="honest">
+      <li><b>Rates come from you.</b> There's no live rate feed, because that would mean sending your dates to a third party and trusting its source over your bank's. Use your central bank or a mid-market history page, and be consistent.</li>
+      <li><b>The spread is a residual.</b> It's whatever the identity leaves after rate movement, the fees you entered and bank charges. Forget a platform fee and it will show up here wearing the spread's clothes.</li>
+      <li><b>Withholding tax isn't a rail cost.</b> If a client withheld tax, leave it out of visible fees or note it separately, or you'll blame the provider for your tax authority.</li>
+      <li><b>Switching rails isn't free.</b> The saving estimate assumes the cheaper rail was available for that client, that corridor and that invoice size. Sometimes it isn't, and the days column is there because faster money is worth something.</li>
+      <li><b>Not tax or accounting advice.</b> How exchange differences are taxed depends on your country and on cash versus accrual reporting. Take the CSV to your accountant; don't file from this page.</li>
+    </ul>
+  </section>
+
+  <section id="pricing">
+    <h2 class="sec">Pricing</h2>
+    <p class="sec-sub">The audit above is free while it's being validated against real payments. Pay when you want a second pair of eyes, or when you want this kept current for you.</p>
+    <div class="pricing">
+      <div class="price-card">
+        <div class="price">$19 <small>one period, human-checked</small></div>
+        <ul>
+          <li>Send a year of invoices and exports; rates and fees checked by hand</li>
+          <li>Which rail to move which client to, and what that saves</li>
+          <li>Gross-up table for your usual invoice sizes, back in 2 business days</li>
+        </ul>
+        <a class="btn" href="https://www.paypal.me/huoyuan453/19USD" target="_blank" rel="noopener">Pay $19 with PayPal</a>
+        <p class="fine">After paying, email your files to huoyuan453@gmail.com. Redact client names if you'd rather.</p>
+      </div>
+      <div class="price-card featured">
+        <div class="price">$9 <small>/ month, planned</small></div>
+        <ul>
+          <li>Saved history across years and corridors</li>
+          <li>Rate history filled in for you</li>
+          <li>A nudge when a rail's cost drifts</li>
+        </ul>
+        <a class="btn btn-primary" href="mailto:huoyuan453@gmail.com?subject=Landed%20monthly">Tell me when it opens</a>
+        <p class="fine">Not built yet, and it won't be until enough people ask. That's the honest version of a roadmap.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq">
+    <h2 class="sec">Questions</h2>
+    <h3>Why is the amount I received less than the amount I invoiced?</h3>
+    <p>Three different things shrink it, and a single difference hides which. The exchange rate moved between the invoice date and the payment date, which can help you as easily as hurt you. The platform and the payout provider took visible fees. And the converter used a rate worse than mid-market, which never appears as a fee on any statement. Landed separates all three per invoice.</p>
+    <h3>Is Wise cheaper than PayPal for receiving freelance payments?</h3>
+    <p>On advertised fees, usually yes — but the honest answer depends on your corridor, your invoice size and how long each one holds the money. PayPal's conversion spread sits inside the exchange rate rather than in a fee column, so comparing fee pages understates it. Rank them on your own past invoices instead; that's what the table above does.</p>
+    <h3>How much should I invoice so a specific amount lands?</h3>
+    <p>Divide what you want to land by the rate you expect, then divide again by what the rail lets you keep. If a rail has taken 7.5% of your invoices, you need about 8.1% more than naive division suggests, because it takes its cut of the larger invoice too.</p>
+    <h3>Don't invoicing tools already do this?</h3>
+    <p>Some do the bookkeeping well, and if you want invoices, expenses and a P&amp;L in one place you should use one. Landed is narrower on purpose: it audits payments you already received, across whatever rails and invoicing tools you happened to use, without asking you to move your business into it.</p>
+  </section>
+
+  <footer>Landed · Built by Shanmu Software for people who invoice in one currency and live in another. Everything runs in your browser.</footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
